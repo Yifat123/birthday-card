@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>יום הולדת 30 שמח!</title>
+    <!-- ספריות חיצוניות לקונפטי וברקוד -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f7f9fc;
+            font-family: 'Assistant', sans-serif;
+            overflow: hidden;
+        }
+
+        /* מכלול הגלויה */
+        .card-container {
+            width: 380px;
+            height: 550px;
+            perspective: 1000px;
+            animation: popIn 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-radius: 25px;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 25px;
+            padding: 35px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* --- צד קדמי: הברכה --- */
+        .card-front {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #2d3436;
+        }
+
+        .emoji-header {
+            font-size: 4.5rem;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin: 0 0 15px 0;
+            line-height: 1.2;
+            color: #d63031;
+        }
+
+        .greeting-text {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .closing {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* --- צד אחורי: המתנה --- */
+        .card-back {
+            background: white;
+            color: #333;
+            transform: rotateY(180deg);
+            border: 6px solid #b2bec3;
+            justify-content: space-between;
+        }
+
+        .habima-header {
+            color: #8a8a4b; /* צבע זית מהתמונה המקורית */
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .gift-desc {
+            color: #8a8a4b;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .barcode-area {
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            width: 100%;
+        }
+
+        #barcode {
+            width: 100%;
+            height: auto;
+        }
+
+        .expiry {
+            color: #8a8a4b;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 15px;
+        }
+
+        .ai-recommendation-zone {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            width: 100%;
+        }
+
+        .ai-btn {
+            background: #8a8a4b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Assistant', sans-serif;
+            font-weight: bold;
+        }
+
+        .ai-btn:hover {
+            background: #6d6d3b;
+            transform: scale(1.05);
+        }
+
+        .ai-response {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            text-align: right;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8a8a4b;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <div class="card" id="card">
+            
+            <!-- צד קדמי -->
+            <div class="card-face card-front">
+                <div class="emoji-header">🥳</div>
+                <h1>יום הולדת 30 שמח אח שלנו!</h1>
+                <p class="greeting-text">
+                    מאחלים לך עוד הרבה שנים מלאות באושר, חוויות מיוחדות ואהבה עצומה.
+                </p>
+                <p class="closing">
+                    אוהבים בלי סוף,<br>
+                    המשפחה ❤️
+                </p>
+                <button class="btn" onclick="flipCard()">לקבלת המתנה</button>
+            </div>
+
+            <!-- צד אחורי -->
+            <div class="card-face card-back">
+                <div>
+                    <div class="habima-header">תיאטרון הבימה</div>
+                    <div class="gift-desc">מנוי זוגי - 12 כרטיסים + 2 כרטיסי מתנה</div>
+                </div>
+                
+                <div style="width: 100%;">
+                    <p style="margin-bottom: 5px; font-weight: bold;">לסריקה:</p>
+                    <div class="barcode-area">
+                        <svg id="barcode"></svg>
+                    </div>
+                </div>
+
+                <div class="ai-recommendation-zone">
+                    <button class="ai-btn" id="aiBtn" onclick="getRecommendations()">מה כדאי לראות עכשיו? 🎭</button>
+                    <div class="loader" id="loader"></div>
+                    <div class="ai-response" id="aiResponse"></div>
+                </div>
+                
+                <div class="expiry">ניתן למימוש עד: 13/05/2027</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // יצירת הברקוד מהתמונה המצורפת
+        window.onload = () => {
+            JsBarcode("#barcode", "2010148582692233", {
+                format: "CODE128",
+                lineColor: "#000",
+                width: 2,
+                height: 80,
+                displayValue: true,
+                fontSize: 18,
+                font: "Assistant"
+            });
+            
+            // הפעלת קונפטי כשהדף נטען
+            setTimeout(launchInitialConfetti, 600);
+        };
+
+        function launchInitialConfetti() {
+            confetti({
+                particleCount: 120,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff9a9e', '#d63031', '#ffffff']
+            });
+        }
+
+        function flipCard() {
+            const card = document.getElementById('card');
+            card.classList.toggle('is-flipped');
+            
+            // קונפטי חגיגי במיוחד ברגע הגילוי
+            if(card.classList.contains('is-flipped')) {
+                confetti({
+                    particleCount: 250,
+                    spread: 100,
+                    origin: { y: 0.6 },
+                    gravity: 1.2
+                });
+            }
+        }
+
+        async function getRecommendations() {
+            const aiBtn = document.getElementById('aiBtn');
+            const loader = document.getElementById('loader');
+            const responseDiv = document.getElementById('aiResponse');
+
+            aiBtn.style.display = 'none';
+            loader.style.display = 'block';
+            responseDiv.style.display = 'none';
+
+            const systemPrompt = "אתה מומחה לתרבות ותיאטרון ישראלי. אריאל חוגג יום הולדת 30 וקיבל מנוי להבימה. מצא באמצעות חיפוש גוגל 3 הצגות מומלצות שרצות כרגע (מאי 2026) בתיאטרון הבימה והמלץ עליהן בקצרה ובחגיגיות. כתוב בעברית.";
+            const userQuery = "מהן ההצגות המומלצות ביותר עכשיו בתיאטרון הבימה?";
+            const apiKey = ""; // Canvas יספק את המפתח בזמן ריצה
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        tools: [{ "google_search": {} }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const result = await response.json();
+                const text = result.candidates[0].content.parts[0].text;
+                
+                // עיבוד הטקסט להצגה יפה
+                responseDiv.innerHTML = text.replace(/\n/g, '<br>');
+                responseDiv.style.display = 'block';
+            } catch (error) {
+                responseDiv.innerHTML = "אופס! לא הצלחתי למצוא המלצות כרגע, אבל בטוח יש הצגות מדהימות בלוח השידורים של הבימה!";
+                responseDiv.style.display = 'block';
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
